@@ -1,0 +1,65 @@
+# Noctalia Greeter config, modeled on the lock screen setup.
+# Master copy lives here; install it with:
+#   sudo install -o greeter -g greeter -m 644 ~/.config/noctalia-greeter/greeter.toml /var/lib/noctalia-greeter/greeter.toml
+# It always wins over Sync.
+
+[appearance]
+scheme = "Synced"                 # same colors as the desktop (run "noctalia msg greeter-sync" once)
+theme_mode = "dark"
+font_family = "Adwaita Mono"        # system font, regular weight only (no bold variant name)
+power_buttons_position = "bottom-right"   # lock screen shows session buttons
+scheme_selector_position = "hidden"       # stops a login-screen pick from overriding the colors
+
+# Complete palette = the greeter uses these colors instead of synced ones.
+# Copied from the current Noctalia theme (~/.config/gtk-4.0/noctalia.css, noctalia.colors),
+# except on_surface_variant, which is the date line color -> white.
+[appearance.palette]
+primary = "#a0cafd"
+on_primary = "#003258"
+secondary = "#bac8db"
+on_secondary = "#24313f"
+tertiary = "#d6bee5"
+on_tertiary = "#3a2948"
+error = "#ffb4ab"
+on_error = "#690005"
+surface = "#101418"
+on_surface = "#e1e2e8"            # time line color
+surface_variant = "#42474e"
+on_surface_variant = "#ffffff"    # date line color: white
+outline = "#8c9199"
+shadow = "#000000"
+hover = "#a0cafd"
+on_hover = "#003258"
+
+[appearance.wallpaper]
+path = "/var/lib/noctalia-greeter/greeter-wallpaper.png"   # copy of ~/Pictures/Wallpapers/Untitled design.png
+fill_mode = "crop"
+blur = 0.15                       # lock screen blur_intensity = 0.15
+tint = 0.0
+
+# Per-screen wallpaper for the laptop screen. An old Sync saved fave.png for eDP-1,
+# and a per-screen value beats the general one above, so set it here too.
+[appearance.wallpapers.eDP-1]
+path = "/var/lib/noctalia-greeter/greeter-wallpaper.png"
+fill_mode = "crop"
+
+[clock]
+enabled = true
+position = "above-panel"          # lock screen: clock centered above the login box
+time_format = "{:%H:%M}"
+date_format = "%A, %d/%m/%Y"      # same as the shell date format
+time_font_size = 120
+date_font_size = 32
+
+[output]
+scale = 1.3                       # makes the whole greeter bigger (login box, text, buttons); 1.0 = normal
+
+[cursor]
+theme = "Adwaita"
+size = 24
+
+[keyboard]
+layout = "tr,us"
+
+[pointer]
+accel_profile = "flat"            # same as Hyprland

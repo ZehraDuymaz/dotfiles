@@ -7,9 +7,18 @@
 --     scale     = "1",
 -- })
 
+-- Catch-all: any monitor not listed below (e.g. the desktop's) uses its preferred mode
 hl.monitor({
-    output    = MONITOR1,
-    mode      = "preferred",
-    position  = "auto",
-    scale     = "auto",
+	output = "",
+	mode = "preferred",
+	position = "auto",
+	scale = "auto",
+})
+
+-- Laptop panel
+hl.monitor({
+	output = "eDP-1",
+	mode = "1920x1200@60",
+	position = "auto",
+	scale = "1",
 })

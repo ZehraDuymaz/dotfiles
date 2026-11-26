@@ -36,12 +36,12 @@ require("config.workspaces")
 ------------------
 
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
-hl.monitor({
-	output = "",
-	mode = "preferred",
-	position = "auto",
-	scale = "auto",
-})
+--hl.monitor({
+--	output = "",
+--	mode = "preferred",
+--	position = "auto",
+--	scale = "auto",
+--})
 
 ---------------------
 ---- MY PROGRAMS ----
@@ -50,7 +50,6 @@ hl.monitor({
 -- Set programs that you use
 local terminal = "kitty"
 local fileManager = "dolphin"
-local menu = "hyprlauncher"
 
 -------------------
 ---- AUTOSTART ----
@@ -75,40 +74,59 @@ local menu = "hyprlauncher"
 
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
-hl.env("XCURSOR_THEME", "Adwaita")
+-- Use the classic XCursor theme (Adwaita). Without this, Hyprland picks the first
+-- hyprcursor-format theme it finds (Bibata-Modern-Ice) and ignores XCURSOR_THEME.
+hl.config({ cursor = { enable_hyprcursor = false } })
 hl.env("QT_STYLE_OVERRIDE", "kvantum")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 
--- Force CopyQ to float
+-- Glassy VSCodium
 hl.window_rule({
-	match = { class = "^(com\\.github\\.hluk\\.copyq)$" },
-	float = true,
+	match = { class = "^(codium|codium-url-handler)$" },
+	opacity = "0.90 0.90",
 })
 
--- Set exact size (400px wide, 500px tall)
+-- Glassy Anki
 hl.window_rule({
-	match = { class = "^(com\\.github\\.hluk\\.copyq)$" },
-	size = "500 500",
+	match = { class = "^(anki)$" },
+	opacity = "0.90 0.85",
 })
 
--- Pin to the top right (100% right minus 420px, 50px down)
+-- Glassy Obsidian
 hl.window_rule({
-	match = { class = "^(com\\.github\\.hluk\\.copyq)$" },
-	move = "100%-420 50",
+	match = { class = "^(md\\.obsidian\\.Obsidian|[Oo]bsidian)$" },
+	opacity = "0.95 0.90",
 })
 
--- Optional: Add a popin animation
+-- Glassy Blanket
 hl.window_rule({
-	match = { class = "^(com\\.github\\.hluk\\.copyq)$" },
-	animation = "popin",
+	match = { class = "^(com\\.rafaelmardojai\\.Blanket)$" },
+	opacity = "0.80 0.70",
 })
 
--- Add transparency and blur rules for Dolphin File Manager
-hl.exec_cmd("windowrulev2 = opacity 0.85 0.85, class:^(org.kde.dolphin)$")
-hl.exec_cmd("windowrulev2 = blur, class:^(org.kde.dolphin)$")
+-- Your custom Zellij Kitty terminal
+hl.window_rule({
+	match = { class = "^(glassy-zellij)$" },
+	opacity = "0.80 0.70",
+})
 
-hl.exec_cmd("windowrulev2 = opacity 0.85 0.85, class:^(Thunar)$")
-hl.exec_cmd("widowrulev2 = blur, class:^(Thunar)$")
+hl.window_rule({
+	match = { class = "^gram$" },
+	opacity = "0.80 0.70",
+})
+
+-- Glassy Zen Browser
+hl.window_rule({
+	match = { class = "^zen$" },
+	opacity = "0.95 0.90",
+})
+
+-- no open/close animation
+hl.layer_rule({
+	match = { namespace = "vicinae" },
+	name = "vicinae-no-animation",
+	no_anim = true,
+})
 
 -----------------------
 ----- PERMISSIONS -----
@@ -146,6 +164,7 @@ hl.config({
 
 		-- Set to true to enable resizing windows by clicking and dragging on borders and gaps
 		resize_on_border = false,
+		extend_border_grab_area = 10,
 
 		-- Please see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Tearing/ before you turn this on
 		allow_tearing = false,
@@ -160,6 +179,8 @@ hl.config({
 		-- Change transparency of focused and unfocused windows
 		active_opacity = 1.0,
 		inactive_opacity = 1.0,
+		fullscreen_opacity = 1,
+		dim_special = 0.3, -- dim the desktop behind the scratchpad (SUPER+S)
 
 		shadow = {
 			enabled = true,
@@ -173,11 +194,30 @@ hl.config({
 			size = 3,
 			passes = 1,
 			vibrancy = 0.1696,
+			special = true, -- blur behind the scratchpad
 		},
 	},
 
 	animations = {
 		enabled = true,
+	},
+
+	-- Window groups (tabbed windows), colors from config/colors.lua
+	group = {
+		col = {
+			border_active = CACHYLBLUE,
+			border_inactive = CACHYGRAY,
+			border_locked_active = CACHYDBLUE,
+			border_locked_inactive = CACHYGRAY,
+		},
+		groupbar = {
+			col = {
+				active = CACHYLGREEN,
+				inactive = CACHYGRAY,
+				locked_active = CACHYDBLUE,
+				locked_inactive = CACHYGRAY,
+			},
+		},
 	},
 })
 
@@ -190,6 +230,8 @@ hl.curve("quick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
 
 -- Default springs
 hl.curve("easy", { type = "spring", mass = 1, stiffness = 71.2633, dampening = 15.8273644 })
+hl.curve("overshoot", { type = "bezier", points = { { 0.5, 0.9 }, { 0.1, 1.1 } } })
+hl.curve("rubber", { type = "spring", mass = 1, stiffness = 200, dampening = 15 })
 
 hl.animation({ leaf = "global", enabled = true, speed = 10, bezier = "default" })
 hl.animation({ leaf = "border", enabled = true, speed = 5.39, bezier = "easeOutQuint" })
@@ -208,6 +250,8 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 1.94, bezier = "almo
 hl.animation({ leaf = "workspacesIn", enabled = true, speed = 1.21, bezier = "almostLinear", style = "fade" })
 hl.animation({ leaf = "workspacesOut", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
 hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" })
+hl.animation({ leaf = "specialWorkspaceIn", enabled = true, speed = 2, bezier = "quick", style = "slide top" })
+hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 2, bezier = "quick", style = "slide bottom" })
 
 -- Ref https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
 -- "Smart gaps" / "No gaps when only"
@@ -248,17 +292,6 @@ hl.config({
 	},
 })
 
-----------------
-----  MISC  ----
-----------------
-
-hl.config({
-	misc = {
-		force_default_wallpaper = -1, -- Set to 0 or 1 to disable the anime mascot wallpapers
-		disable_hyprland_logo = false, -- If true disables the random hyprland logo / anime girl background. :(
-	},
-})
-
 ---------------
 ---- INPUT ----
 ---------------
@@ -266,10 +299,9 @@ hl.config({
 hl.config({
 	input = {
 		kb_layout = "tr, us, no, ru",
-		kb_options = "grp:ctrl_shift_toggle",
+		kb_options = "",
 		kb_variant = "",
 		kb_model = "",
-		kb_options = "",
 		kb_rules = "",
 
 		follow_mouse = 1,
@@ -288,135 +320,148 @@ hl.gesture({
 	action = "workspace",
 })
 
--- Example per-device config
--- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Devices/ for more
-hl.device({
-	name = "epic-mouse-v1",
-	sensitivity = -0.5,
-})
-
 ---------------------
 ---- KEYBINDINGS ----
 ---------------------
 
-local mainMod = "SUPER"
-local noctCall = "noctalia msg " -- Sets "Windows" key as main modifier
+local mainMod = "SUPER" -- "Windows" key
+local noctCall = "noctalia msg "
 
--- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
-local closeWindowBind = hl.bind(mainMod .. " + X", hl.dsp.window.close())
--- closeWindowBind:set_enabled(false)
+-- Reboot / power off helper: SUPER+N then N again, SUPER+M then M again.
+-- Any other key (or 2 seconds of nothing) cancels.
+local function confirmSubmap(name, key, cmd)
+	hl.define_submap(name, "reset", function()
+		hl.bind(key, hl.dsp.exec_cmd(cmd))
+		hl.bind(mainMod .. " + " .. key, hl.dsp.exec_cmd(cmd))
+		hl.bind("catchall", hl.dsp.submap("reset"))
+	end)
+	hl.bind(mainMod .. " + " .. key, function()
+		hl.dispatch(hl.dsp.submap(name))
+		hl.timer(function()
+			if hl.get_current_submap() == name then
+				hl.dispatch(hl.dsp.submap("reset"))
+			end
+		end, { timeout = 2000, type = "oneshot" })
+	end)
+end
+
+---- SUPER + letter (A-Z) ----
+hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("obsidian"))
+hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd("helium-browser"))
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("zen-browser"))
+hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("vscodium"))
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd(terminal .. " -e yazi"))
-hl.bind(mainMod .. " + W", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
-hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
+hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("cat ~/.sth_to_copy | tr -d '\n' | wl-copy"))
+hl.bind(mainMod .. " + H", hl.dsp.exec_cmd(terminal .. " -e zellij"))
+hl.bind(mainMod .. " + I", hl.dsp.exec_cmd(noctCall .. "plugin maddingo/hypr-layout-switcher:poller all cycle")) -- cycle layout
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle only
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("zen-browser"))
--- region screenshot, copied to clipboard, opens swappy to annotate
+hl.bind(mainMod .. " + K", hl.dsp.exec_cmd(noctCall .. "keyboard-layout-cycle"))
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(noctCall .. "session lock"))
+confirmSubmap("confirm-poweroff", "M", "systemctl poweroff") -- SUPER+M, M
+confirmSubmap("confirm-reboot", "N", "systemctl reboot") -- SUPER+N, N
+hl.bind(mainMod .. " + O", hl.dsp.exec_cmd(noctCall .. "panel-toggle session"))
+hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("hyprpicker -a -n"))
+hl.bind(mainMod .. " + CTRL + P", hl.dsp.exec_cmd("~/scripts/portal-open.sh"))
+hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
+hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exec_cmd(terminal .. " -e nvim"))
+hl.bind(mainMod .. " + CTRL + Q", hl.dsp.exec_cmd(terminal .. " --hold -e fastfetch")) -- --hold keeps the window open after fastfetch exits
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(noctCall .. "panel-toggle nilsonlinux/world-radio:Panel")) -- cycle layout
+hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic")) -- scratchpad
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+hl.bind(mainMod .. " + T", hl.dsp.window.pseudo()) -- pseudo-tile (dwindle)
+hl.bind(mainMod .. " + U", hl.dsp.exec_cmd(noctCall .. "nightlight-toggle"))
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(noctCall .. "panel-toggle clipboard"))
+hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("~/scripts/ocr.sh")) -- OCR to clipboard (grim + slurp + tesseract, eng+tur)
+hl.bind(mainMod .. " + W", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + CTRL + W", hl.dsp.exec_cmd(noctCall .. "panel-toggle ashur-d/wallpaper-widget:hub"))
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(noctCall .. "panel-toggle wallpaper"))
+hl.bind(mainMod .. " + X", hl.dsp.window.close())
+hl.bind(mainMod .. " + Y", hl.dsp.exec_cmd(noctCall .. "panel-toggle aabidk20/yt-music:mini")) -- youtube music mini
+hl.bind(mainMod .. " + SHIFT + Y", hl.dsp.exec_cmd(noctCall .. "panel-toggle aabidk20/yt-music:panel")) -- youtube music panel
+hl.bind(mainMod .. " + Z", hl.dsp.exec_cmd(noctCall .. "settings-toggle"))
+
+---- Other SUPER keys ----
+hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(terminal .. " -e btop"))
+hl.bind(mainMod .. " + period", hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher /emo"))
+hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("vicinae toggle"))
+hl.bind(mainMod .. " + CTRL + LEFT", hl.dsp.exec_cmd(noctCall .. "wallpaper-previous"))
+hl.bind(mainMod .. " + CTRL + RIGHT", hl.dsp.exec_cmd(noctCall .. "wallpaper-next"))
+hl.bind("ALT + TAB", hl.dsp.exec_cmd(noctCall .. "window-switcher"))
+
+---- Screenshots ----
 hl.bind("PRINT", hl.dsp.exec_cmd("hyprshot -m region --clipboard-only"))
 hl.bind(mainMod .. " + PRINT", hl.dsp.exec_cmd("hyprshot -m region -o ~/Pictures/nScreenshots"))
-hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
-hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("code"))
-hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("vscodium"))
-hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd("antigravity-ide"))
-hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("obsidian"))
-hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exec_cmd(terminal .. " -e nvim"))
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("copyq toggle"))
-hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("anyrun"))
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
-hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(terminal .. " -e btop"))
-hl.bind(mainMod .. " + Z", hl.dsp.exec_cmd("noctalia msg settings-toggle"))
-hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher /emo"))
-hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("noctalia msg session lock"))
-hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("noctalia msg panel-toggle session"))
-hl.bind("ALT + TAB", hl.dsp.exec_cmd("noctalia msg window-switcher"))
-
-hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("hyprpicker -a -n"))
 hl.bind("CONTROL + Print", hl.dsp.exec_cmd(noctCall .. "screenshot-region"))
 hl.bind(mainMod .. " + CONTROL + Print", hl.dsp.exec_cmd(noctCall .. "screenshot-fullscreen"))
-hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("cat ~/.sth_to_copy | tr -d '\n' | wl-copy"))
--- Wallpaper
-hl.bind(mainMod .. " + CTRL + RIGHT", hl.dsp.exec_cmd("noctalia msg wallpaper-next"))
-hl.bind(mainMod .. " + CTRL + LEFT", hl.dsp.exec_cmd("noctalia msg wallpaper-previous"))
 
--- Keyboard layout
-hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("noctalia msg keyboard-layout-cycle"))
-
--- Night light
-hl.bind(mainMod .. " + U", hl.dsp.exec_cmd("noctalia msg nightlight-toggle"))
--- Theming and Wallpaper
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("noctalia msg panel-toggle wallpaper"))
-
-hl.bind(mainMod .. "+ N", hl.dsp.exec_cmd("systemctl reboot"))
-hl.bind(mainMod .. "+ M", hl.dsp.exec_cmd("systemctl poweroff"))
-hl.bind("F5", hl.dsp.exec_cmd(terminal .. " -e cava"))
-
---hl.bind(mainMod .. " + Tab", hl.dsp.workspace("previous"))
-
--- Move focus with mainMod + arrow keys
+---- Focus (arrows) ----
+hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }))
 hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + up", hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }))
 
--- Switch workspaces with mainMod + [0-9]
--- Move active window to a workspace with mainMod + SHIFT + [0-9]
+---- Workspaces ----
+-- SUPER + [0-9] switch, SUPER + SHIFT + [0-9] move window there
 for i = 1, 10 do
 	local key = i % 10 -- 10 maps to key 0
 	hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
 	hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
 end
-
--- Example special workspace (scratchpad)
-hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"))
-
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
--- Move the currently focused window to a new empty workspace
-
--- Scroll through existing workspaces with mainMod + scroll
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(mainMod .. " + Tab", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + SHIFT + Tab", hl.dsp.focus({ workspace = "e-1" }))
-hl.bind(mainMod .. " + CONTROL + SHIFT + Right", hl.dsp.window.move({ workspace = "m+1" }))
+hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
+hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(mainMod .. " + CONTROL + SHIFT + Left", hl.dsp.window.move({ workspace = "m-1" }))
-hl.bind(mainMod .. " + CONTROL + SHIFT + mouse_up", hl.dsp.window.move({ workspace = "m-1" }))
+hl.bind(mainMod .. " + CONTROL + SHIFT + Right", hl.dsp.window.move({ workspace = "m+1" }))
 hl.bind(mainMod .. " + CONTROL + SHIFT + mouse_down", hl.dsp.window.move({ workspace = "m+1" }))
--- Move/resize windows with mainMod + LMB/RMB and dragging
+hl.bind(mainMod .. " + CONTROL + SHIFT + mouse_up", hl.dsp.window.move({ workspace = "m-1" }))
+
+---- Mouse: move / resize windows ----
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
--- Laptop multimedia keys for volume and LCD brightness
-hl.bind("F11", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
-hl.bind("F10", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
-hl.bind("F9", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true, repeating = true })
+---- Function keys (laptop media / brightness) ----
+hl.bind("F1", hl.dsp.exec_cmd(noctCall .. "brightness-down"), { locked = true, repeating = true })
+hl.bind("F2", hl.dsp.exec_cmd(noctCall .. "brightness-up"), { locked = true, repeating = true })
+hl.bind("F4", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true, repeating = true })
+hl.bind("F5", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
+hl.bind("F6", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
 hl.bind(
 	mainMod .. " + F7",
 	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
 	{ locked = true, repeating = true }
 )
-hl.bind(
-	mainMod .. " + F5",
-	hl.dsp.exec_cmd("ddcutil --bus 5 --noverify --sleep-multiplier .1 setvcp 10 - 10"),
-	{ locked = true, repeating = true }
-)
-hl.bind(
-	mainMod .. " + F6",
-	hl.dsp.exec_cmd("ddcutil --bus 5 --noverify --sleep-multiplier .1 setvcp 10 + 10"),
-	{ locked = true, repeating = true }
-)
+hl.bind("F8", hl.dsp.exec_cmd(noctCall .. "media previous"), { locked = true })
 
-hl.bind("F7", hl.dsp.exec_cmd(noctCall .. "media toggle"), { locked = true })
-hl.bind("F7", hl.dsp.exec_cmd(noctCall .. "media toggle"), { locked = true })
-hl.bind("F8", hl.dsp.exec_cmd(noctCall .. "media next"), { locked = true })
-hl.bind("F6", hl.dsp.exec_cmd(noctCall .. "media previous"), { locked = true })
-
--- Requires playerctl
---hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
---hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
---hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
---hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
+---- Presentation: SUPER+F8 toggles mirroring the laptop screen onto the external display ----
+local laptopOutput = "eDP-1"
+local mirroredOutput = nil -- remembered in case a mirrored output is hidden from the monitor list
+hl.bind(mainMod .. " + F8", function()
+	local ext = nil
+	for _, m in ipairs(hl.get_monitors({ all = true })) do
+		if m.name ~= laptopOutput then
+			ext = m
+		end
+	end
+	if ext == nil and mirroredOutput == nil then
+		hl.exec_cmd("notify-send -t 2500 'Screen mirror' 'No external display connected'")
+		return
+	end
+	local name = ext and ext.name or mirroredOutput
+	if (ext and ext.is_mirror) or (ext == nil and mirroredOutput ~= nil) then
+		-- stop mirroring: back to a normal extended display
+		hl.monitor({ output = name, mode = "preferred", position = "auto", scale = "auto", mirror = "" })
+		mirroredOutput = nil
+	else
+		hl.monitor({ output = name, mode = "preferred", position = "auto", scale = "auto", mirror = laptopOutput })
+		mirroredOutput = name
+	end
+end)
+hl.bind("F9", hl.dsp.exec_cmd(noctCall .. "media next"), { locked = true })
+hl.bind("F10", hl.dsp.exec_cmd(noctCall .. "media toggle"), { locked = true })
 
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
@@ -468,10 +513,6 @@ hl.window_rule({
 	float = true,
 })
 
-hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
-
 hl.on("hyprland.start", function()
-	hl.exec_cmd("~/opt/activitywatch/aw-qt")
-	hl.exec_cmd("anyrun --daemon")
+	hl.exec_cmd("vicinae server")
 end)
-QT_STYLE_OVERRIDE = kvantum

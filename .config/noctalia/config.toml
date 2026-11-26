@@ -29,8 +29,12 @@ launch_apps_as_systemd_services = true
 polkit_agent = true
 settings_show_advanced = true
 
+    [shell.animation]
+    enabled = true
+    speed = 5.0
+    
     [shell.greeter_sync]
-    auto_sync = true
+    auto_sync = false
 
     [shell.panel]
     open_near_click_control_center = true
@@ -112,9 +116,6 @@ color = "error"
 [widget.spacer_1]
 type = "spacer"
 
-[widget.temp]
-show_label = false
-
 [widget.sysmon_2]
 glyph = "gpu-usage"
 show_value = false
@@ -139,4 +140,4 @@ capsule = true
 capsule_fill = "on_primary"
 show_labels = false
 inactive_pill_size = 1.0
-pill_scale = 0.80
+pill_scale = 0.81
