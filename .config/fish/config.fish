@@ -7,6 +7,9 @@ end
 
 zoxide init fish | source
 
+# Dotfiles (bare repo in ~/.cfg): config status, config add -u, config commit, config push
+alias config "git --git-dir=$HOME/.cfg/ --work-tree=$HOME"
+
 # Quick config editing
 alias nhypr "nvim ~/.config/hypr/hyprland.lua"        # Hyprland (auto-reloads on save)
 alias nnoct "nvim ~/.config/noctalia/config.toml"     # Noctalia shell

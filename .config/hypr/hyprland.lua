@@ -115,6 +115,12 @@ hl.window_rule({
 	opacity = "0.80 0.70",
 })
 
+-- Glassy Dolphin, Luciole and Noctalia settings (focused / unfocused)
+hl.window_rule({
+	match = { class = "^(org\\.kde\\.dolphin|dev\\.noctalia\\.luciole|dev\\.noctalia\\.Noctalia)$" },
+	opacity = "0.90 0.85",
+})
+
 -- Glassy Zen Browser
 hl.window_rule({
 	match = { class = "^zen$" },
