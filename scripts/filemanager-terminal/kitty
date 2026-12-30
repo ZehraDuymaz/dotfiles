@@ -1,0 +1,12 @@
+#!/bin/bash
+# Terminal used by Dolphin and Luciole. Normally this is just kitty.
+# SUPER+SHIFT+C (hyprland.lua) drops a marker file and then presses Alt+Q in the
+# file manager; if the marker is fresh, open VSCodium in that folder instead.
+# Keep the file name "kitty": Luciole recognises terminals by name.
+marker="${XDG_RUNTIME_DIR:-/run/user/$UID}/filemanager-open-codium"
+if [ -e "$marker" ]; then
+    age=$(( $(date +%s) - $(stat -c %Y "$marker") ))
+    rm -f "$marker"
+    [ "$age" -le 2 ] && exec /usr/bin/codium "$PWD"
+fi
+exec /usr/bin/kitty "$@"

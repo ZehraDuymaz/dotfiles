@@ -356,6 +356,17 @@ hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("obsidian"))
 hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd("helium-browser"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("zen-browser"))
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("vscodium"))
+hl.bind(mainMod .. " + SHIFT + C", function() -- VSCodium in the current Dolphin/Luciole folder (see ~/scripts/filemanager-terminal/kitty)
+	local win = hl.get_active_window()
+	if not win or (win.class ~= "org.kde.dolphin" and win.class ~= "dev.noctalia.luciole") then
+		return
+	end
+	local marker = io.open(os.getenv("XDG_RUNTIME_DIR") .. "/filemanager-open-codium", "w")
+	if marker then
+		marker:close()
+		hl.dispatch(hl.dsp.send_shortcut({ mods = "ALT", key = "Q", window = "activewindow" }))
+	end
+end)
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd(terminal .. " -e yazi"))
@@ -370,6 +381,7 @@ confirmSubmap("confirm-poweroff", "M", "systemctl poweroff") -- SUPER+M, M
 confirmSubmap("confirm-reboot", "N", "systemctl reboot") -- SUPER+N, N
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd(noctCall .. "panel-toggle session"))
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("hyprpicker -a -n"))
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd(terminal .. " -e potter"))
 hl.bind(mainMod .. " + CTRL + P", hl.dsp.exec_cmd("~/scripts/portal-open.sh"))
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exec_cmd(terminal .. " -e nvim"))
@@ -435,11 +447,11 @@ hl.bind("F2", hl.dsp.exec_cmd(noctCall .. "brightness-up"), { locked = true, rep
 hl.bind("F4", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true, repeating = true })
 hl.bind("F5", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
 hl.bind("F6", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
-hl.bind(
-	mainMod .. " + F7",
-	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
-	{ locked = true, repeating = true }
-)
+-- Mic mute toggle (with on-screen popup). F7 alone, Fn+F7 (the mic key) and SUPER+F7 all work.
+-- No key repeat on purpose: holding a toggle key would flip it on/off rapidly.
+hl.bind("F7", hl.dsp.exec_cmd(noctCall .. "mic-mute"), { locked = true })
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd(noctCall .. "mic-mute"), { locked = true })
+hl.bind(mainMod .. " + F7", hl.dsp.exec_cmd(noctCall .. "mic-mute"), { locked = true })
 hl.bind("F8", hl.dsp.exec_cmd(noctCall .. "media previous"), { locked = true })
 
 ---- Presentation: SUPER+F8 toggles mirroring the laptop screen onto the external display ----
