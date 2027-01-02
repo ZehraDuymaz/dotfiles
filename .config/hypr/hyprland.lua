@@ -351,6 +351,28 @@ local function confirmSubmap(name, key, cmd)
 	end)
 end
 
+-- Laptop function key: same command with Fn (F1-F12) and without it (media key).
+-- "hold" repeats while held; otherwise it runs once per press, however often the keyboard resends it.
+local function fnKey(key, mediaKey, cmd, hold)
+	local action = hl.dsp.exec_cmd(cmd)
+	if not hold then
+		local presses, busy = 0, false
+		action = function()
+			presses = presses + 1
+			local this = presses
+			if not busy then
+				busy = true
+				hl.exec_cmd(cmd)
+			end
+			hl.timer(function()
+				busy = busy and this ~= presses
+			end, { timeout = 300, type = "oneshot" })
+		end
+	end
+	hl.bind(key, action, { locked = true, repeating = hold })
+	hl.bind(mediaKey, action, { locked = true, repeating = hold })
+end
+
 ---- SUPER + letter (A-Z) ----
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("obsidian"))
 hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd("helium-browser"))
@@ -380,7 +402,6 @@ hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(noctCall .. "session lock"))
 confirmSubmap("confirm-poweroff", "M", "systemctl poweroff") -- SUPER+M, M
 confirmSubmap("confirm-reboot", "N", "systemctl reboot") -- SUPER+N, N
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd(noctCall .. "panel-toggle session"))
-hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("hyprpicker -a -n"))
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd(terminal .. " -e potter"))
 hl.bind(mainMod .. " + CTRL + P", hl.dsp.exec_cmd("~/scripts/portal-open.sh"))
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
@@ -441,18 +462,17 @@ hl.bind(mainMod .. " + CONTROL + SHIFT + mouse_up", hl.dsp.window.move({ workspa
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
----- Function keys (laptop media / brightness) ----
-hl.bind("F1", hl.dsp.exec_cmd(noctCall .. "brightness-down"), { locked = true, repeating = true })
-hl.bind("F2", hl.dsp.exec_cmd(noctCall .. "brightness-up"), { locked = true, repeating = true })
-hl.bind("F4", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true, repeating = true })
-hl.bind("F5", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
-hl.bind("F6", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
--- Mic mute toggle (with on-screen popup). F7 alone, Fn+F7 (the mic key) and SUPER+F7 all work.
--- No key repeat on purpose: holding a toggle key would flip it on/off rapidly.
-hl.bind("F7", hl.dsp.exec_cmd(noctCall .. "mic-mute"), { locked = true })
-hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd(noctCall .. "mic-mute"), { locked = true })
-hl.bind(mainMod .. " + F7", hl.dsp.exec_cmd(noctCall .. "mic-mute"), { locked = true })
+---- Function keys (F3 = keyboard light, built in; F8 without Fn sends SUPER+P, left empty) ----
+fnKey("F1", "XF86MonBrightnessDown", noctCall .. "brightness-down", true)
+fnKey("F2", "XF86MonBrightnessUp", noctCall .. "brightness-up", true)
+fnKey("F4", "XF86AudioMute", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", false)
+fnKey("F5", "XF86AudioLowerVolume", "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-", true)
+fnKey("F6", "XF86AudioRaiseVolume", "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+", true)
+fnKey("F7", "XF86AudioMicMute", noctCall .. "mic-mute", false)
 hl.bind("F8", hl.dsp.exec_cmd(noctCall .. "media previous"), { locked = true })
+fnKey("F9", "XF86WLAN", noctCall .. "media next", false)
+fnKey("F10", "XF86Tools", noctCall .. "media toggle", false)
+hl.bind(mainMod .. " + F7", hl.dsp.exec_cmd(noctCall .. "mic-mute"), { locked = true })
 
 ---- Presentation: SUPER+F8 toggles mirroring the laptop screen onto the external display ----
 local laptopOutput = "eDP-1"
@@ -478,8 +498,6 @@ hl.bind(mainMod .. " + F8", function()
 		mirroredOutput = name
 	end
 end)
-hl.bind("F9", hl.dsp.exec_cmd(noctCall .. "media next"), { locked = true })
-hl.bind("F10", hl.dsp.exec_cmd(noctCall .. "media toggle"), { locked = true })
 
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
